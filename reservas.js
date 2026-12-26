@@ -1,9 +1,8 @@
 /* Calendario de disponibilidad y estadía mínima.
    Datos: reservas_config/publico = { minNoches, ocupadas: ["AAAA-MM-DD"] }  (cada fecha es una NOCHE ocupada)
-   Lectura pública; escritura solo para administradores con Google (ver firestore.rules). */
+   Lectura pública; escritura solo para administradores con Google (ver firestore.rules). El panel está en admin.js. */
 import { getApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-import { getFirestore, doc, getDoc, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
 const app = getApp();
 const db = getFirestore(app);
@@ -149,67 +148,8 @@ async function cargar() {
   } catch (err) { console.error(err); estado = "error"; aplicar({}); }
 }
 
-/* ---- Panel: disponibilidad (solo administradores con Google) ---- */
-const auth = getAuth(app);
-let mesAdm = HOY.slice(0, 7);
-const cambios = new Map();   // fecha -> true (ocupar) | false (liberar)
-const aviso = (t, tipo) => { $("admMsg").textContent = t; $("admMsg").className = "adminmsg " + (tipo || ""); };
-
-function pintarAdmin() {
-  dibujarMes($("admMes"), mesAdm, "es", (b, f) => {
-    const ocu = cambios.has(f) ? cambios.get(f) : ocupadas.has(f);
-    if (ocu) b.classList.add("ocu");
-    if (cambios.has(f)) b.classList.add("pend");
-    b.setAttribute("aria-pressed", String(ocu));
-    b.disabled = f < HOY;
-    b.onclick = () => {
-      if (!ocu === ocupadas.has(f)) cambios.delete(f); else cambios.set(f, !ocu);
-      aviso("Hay cambios sin guardar."); pintarAdmin();
-    };
-  }, (paso) => { mesAdm = cambiarMes(mesAdm, paso); pintarAdmin(); });
-}
-
-$("admEntrar").onclick = async () => {
-  try { await signInWithPopup(auth, new GoogleAuthProvider()); }
-  catch (err) { console.error(err); aviso("No se pudo iniciar sesión (" + (err.code || err.message) + ").", "err"); }
-};
-$("admSalir").onclick = () => signOut(auth);
-
-onAuthStateChanged(auth, async (user) => {
-  $("admEntrar").hidden = !!user;
-  $("admBody").hidden = !user;
-  cambios.clear();
-  if (!user) return aviso("");
-  $("admQuien").textContent = user.email;
-  await cargar();
-  if (estado === "error") aviso("No se pudo leer la disponibilidad. Publica las reglas nuevas de Firestore.", "err");
-  $("admMin").value = minNoches;
-  pintarAdmin();
-});
-
-$("admGuardar").onclick = async () => {
-  const min = Number($("admMin").value);
-  if (!Number.isInteger(min) || min < MIN_BASE || min > MIN_TOPE) return aviso("La estadía mínima debe ser de " + MIN_BASE + " a " + MIN_TOPE + " noches.", "err");
-  $("admGuardar").disabled = true;
-  aviso("Guardando…");
-  try {
-    let nuevo;
-    await runTransaction(db, async (t) => {   // parte de lo último guardado, por si hay dos administradores
-      const snap = await t.get(REF);
-      const set = new Set(snap.exists() ? snap.data().ocupadas : []);
-      cambios.forEach((ocu, f) => ocu ? set.add(f) : set.delete(f));
-      nuevo = { minNoches: min, ocupadas: [...set].filter((f) => f >= HOY).sort() };
-      t.set(REF, Object.assign({ actualizado: serverTimestamp() }, nuevo));
-    });
-    cambios.clear(); estado = "ok"; aplicar(nuevo); pintarAdmin();
-    aviso("Guardado. Ya se ve en la página.", "ok");
-  } catch (err) {
-    console.error(err);
-    aviso(err.code === "permission-denied"
-      ? "La cuenta " + auth.currentUser.email + " no tiene permiso. Agrégala en Firestore, colección «admins»."
-      : "No se pudo guardar (" + (err.code || err.message) + ").", "err");
-  } finally { $("admGuardar").disabled = false; }
-};
-
 window.minNoches = minNoches;
 textosMin(); pintar(); cargar();
+
+const actual = () => ({ minNoches: minNoches, ocupadas: ocupadas });
+export { REF, HOY, MIN_BASE, MIN_TOPE, sumar, bonita, dibujarMes, cambiarMes, cargar, aplicar, actual };

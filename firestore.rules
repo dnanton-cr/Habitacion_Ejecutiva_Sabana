@@ -2,19 +2,28 @@ rules_version = '2';
 
 // Proyecto: habitacionejecutivasabana
 //
-// NOVEDAD para videos: bloque "galeria_video" (trozos binarios de cada video) y los campos
-// nuevos permitidos en "galeria" (type, ytid, dur, chunks, mime).
-// Si tus reglas actuales para "galeria" son abiertas (allow read, write: if true), basta con
-// agregar el bloque "galeria_video". Si limitan los campos, agrega los nuevos.
-//
-// ADVERTENCIA: el PIN del panel se verifica en el navegador, así que las reglas no pueden
-// distinguir al administrador de un visitante: la escritura en la galería tiene que quedar abierta.
-// Los límites de abajo solo impiden datos malformados o gigantes. Para que SOLO las administradoras
-// puedan subir o borrar, hay que pasar el panel a inicio de sesión con Google (Firebase Authentication).
+// Escritura solo para administradores: cuentas de Google con un documento en "admins"
+// (ID = correo en minúsculas). El primero se crea a mano en la consola; los demás, en #panel.
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Solicitudes de reserva: el público solo puede crearlas (se leen en la consola de Firebase).
+    function conGoogle() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    function esAdmin() {
+      return conGoogle() && exists(/databases/$(database)/documents/admins/$(request.auth.token.email));
+    }
+
+    // Cada quien puede consultar si es admin; solo un admin lista, agrega o quita (nunca a sí mismo).
+    match /admins/{email} {
+      allow get: if conGoogle() && (request.auth.token.email == email || esAdmin());
+      allow list: if esAdmin();
+      allow create: if esAdmin() && email == email.lower()
+        && request.resource.data.keys().hasOnly(['agregadoPor', 'creado']);
+      allow delete: if esAdmin() && request.auth.token.email != email;
+    }
+
+    // Solicitudes de reserva: el público solo puede crearlas; los administradores las leen y resuelven.
     match /inquiries/{id} {
       allow create: if
         request.resource.data.keys().hasOnly(['name', 'phone', 'email', 'arrival', 'nights', 'language', 'message', 'source', 'createdAt'])
@@ -31,58 +40,51 @@ service cloud.firestore {
         && request.resource.data.message is string && request.resource.data.message.size() <= 600
         && request.resource.data.source == 'web'
         && request.resource.data.createdAt == request.time;
-      allow read, update, delete: if false;
+      allow read: if esAdmin();
+      allow update: if esAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'statusAt'])
+        && request.resource.data.status in ['confirmada', 'rechazada', 'cancelada'];
+      allow delete: if false;
     }
 
     // Galería (fotos, videos y enlaces de YouTube): metadatos y miniatura.
     match /galeria/{id} {
       allow read: if true;
-      allow create, update: if
+      allow create, update: if esAdmin() &&
         request.resource.data.keys().hasOnly(['thumb', 'caption', 'order', 'vis', 'w', 'h', 'bytes', 'createdAt', 'type', 'ytid', 'dur', 'chunks', 'mime'])
         && request.resource.data.thumb is string && request.resource.data.thumb.size() < 300000
         && (!('caption' in request.resource.data) || (request.resource.data.caption is string && request.resource.data.caption.size() <= 80))
         && (!('type' in request.resource.data) || request.resource.data.type in ['video', 'youtube'])
         && (!('chunks' in request.resource.data) || (request.resource.data.chunks is int && request.resource.data.chunks >= 1 && request.resource.data.chunks <= 14));
-      allow delete: if true;
+      allow delete: if esAdmin();
     }
 
     // Foto optimizada completa (se descarga al ampliar).
     match /galeria_full/{id} {
       allow read: if true;
-      allow create, update: if
+      allow create, update: if esAdmin() &&
         request.resource.data.keys().hasOnly(['full', 'w', 'h', 'bytes'])
         && request.resource.data.full is string && request.resource.data.full.size() < 1000000;
-      allow delete: if true;
+      allow delete: if esAdmin();
     }
 
     // NUEVO: trozos de video (id_000, id_001, …). Cada uno cabe en un documento (< 1 MiB).
     match /galeria_video/{id} {
       allow read: if true;
-      allow create: if
+      allow create: if esAdmin() &&
         request.resource.data.keys().hasOnly(['v', 'i', 'b'])
         && request.resource.data.v is string
         && request.resource.data.i is int && request.resource.data.i >= 0 && request.resource.data.i < 14
         && request.resource.data.b is bytes && request.resource.data.b.size() <= 900000;
       allow update: if false;
-      allow delete: if true;
-    }
-
-    // PIN del panel (hash). Se crea una sola vez; no se puede cambiar ni borrar desde la web.
-    match /config/{docId} {
-      allow read: if true;
-      allow create: if docId == 'panel' && request.resource.data.keys().hasOnly(['pinHash', 'creado']);
-      allow update, delete: if false;
+      allow delete: if esAdmin();
     }
 
     // Disponibilidad y estadía mínima. Lectura pública (no contiene datos de huéspedes).
-    // Solo escriben las cuentas de Google que tengan un documento en "admins"
-    // (ID del documento = correo, creado a mano en la consola de Firebase).
+    // Solo escriben los administradores.
     match /reservas_config/publico {
       allow read: if true;
-      allow create, update: if
-        request.auth != null
-        && request.auth.token.email_verified == true
-        && exists(/databases/$(database)/documents/admins/$(request.auth.token.email))
+      allow create, update: if esAdmin()
         && request.resource.data.keys().hasOnly(['minNoches', 'ocupadas', 'actualizado'])
         && request.resource.data.minNoches is int
         && request.resource.data.minNoches >= 2 && request.resource.data.minNoches <= 30

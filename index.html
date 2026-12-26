@@ -199,6 +199,10 @@ footer{padding:28px 24px;background:#0E1A14;color:#B9C7BE;font-size:14px;text-al
 #calResumen{white-space:pre-line;font-weight:600;margin-top:10px}
 #calAviso{font-size:14px;color:#FFD9A0}
 .adm-cal{max-width:420px}
+.adm-item{display:grid;gap:4px;border-top:1px solid var(--line);padding:12px 0;font-size:14px;overflow-wrap:anywhere}
+.adm-item.fila{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.adm-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.mini{display:inline-flex;align-items:center;min-height:40px;padding:6px 12px;border-radius:9px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font-size:13px;font-weight:600;cursor:pointer;text-decoration:none}
 .adm-cal .cal-grid button{background:#fff;color:var(--ink);border-color:var(--line)}
 .adm-cal .cal-grid button.ocu{background:#FBE4E1;color:#9B2A1E;border-color:#E7BDB6}
 .adm-cal .cal-grid button.pend{border:2px solid #C98A14}
@@ -474,34 +478,43 @@ footer{padding:28px 24px;background:#0E1A14;color:#B9C7BE;font-size:14px;text-al
 <h2>Administración del sitio</h2>
 <p class="lead">Sube, ordena o quita las fotos y videos que se ven en la página. Puedes grabarlos o elegirlos directamente desde tu teléfono.</p>
 
-<div class="panelbox" id="admBox" style="margin-bottom:28px">
-<h3 style="margin-bottom:8px">Disponibilidad y estadía mínima</h3>
-<p style="font-size:15px;color:var(--muted);margin-bottom:16px">Entra con la cuenta de Google autorizada.</p>
+<div class="panelbox">
+<h3 style="margin-bottom:8px">Acceso de administradores</h3>
 <button class="btn btn-dark" type="button" id="admEntrar">Entrar con Google</button>
+<p id="admSesion" style="font-size:14px" hidden>Sesión: <b id="admQuien"></b> · <button type="button" id="admSalir" class="mini">Cerrar sesión</button></p>
+<p class="adminmsg" id="sesMsg" role="status" aria-live="polite"></p>
+</div>
+
 <div id="admBody" hidden>
-<p style="font-size:14px;margin-bottom:14px">Sesión: <b id="admQuien"></b> · <button type="button" id="admSalir" style="background:none;border:0;color:var(--forest);text-decoration:underline;cursor:pointer">Cerrar sesión</button></p>
+<div class="panelbox">
+<h3 style="margin-bottom:12px">Solicitudes de reserva</h3>
+<p class="adminmsg" id="solMsg" role="status" aria-live="polite"></p>
+<div id="solLista"></div>
+</div>
+
+<div class="panelbox">
+<h3 style="margin-bottom:12px">Disponibilidad y estadía mínima</h3>
 <div class="field" style="max-width:220px"><label for="admMin">Estadía mínima (noches)</label><input id="admMin" type="number" min="2" max="30" style="background:#fff;color:var(--ink);border-color:#C6D3CB"></div>
 <p style="font-size:14px;color:var(--muted);margin-bottom:10px">Toca cada noche para marcarla ocupada (rojo) o liberarla. El día de salida del huésped queda libre.</p>
 <div class="cal adm-cal" id="admMes"></div>
 <button class="btn btn-dark" type="button" id="admGuardar">Guardar cambios</button>
-</div>
 <p class="adminmsg" id="admMsg" role="status" aria-live="polite"></p>
 </div>
 
-<div class="panelbox" id="pinBox">
-<h3 style="margin-bottom:8px">Ingresa tu PIN</h3>
-<p style="font-size:15px;color:var(--muted);margin-bottom:16px">Solo quien tenga el PIN puede administrar las fotos. La primera vez, el PIN que escribas queda registrado.</p>
-<form id="pinForm" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
-<div style="flex:1 1 200px"><label for="pin">PIN</label><input id="pin" type="password" inputmode="numeric" maxlength="40" autocomplete="current-password" placeholder="••••"></div>
-<button class="btn btn-dark" type="submit" style="min-width:130px">Entrar</button>
+<div class="panelbox">
+<h3 style="margin-bottom:12px">Administradores</h3>
+<div id="usrLista"></div>
+<form id="usrForm" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-top:14px">
+<div style="flex:1 1 220px"><label for="usrCorreo">Correo de Google</label><input id="usrCorreo" type="text" inputmode="email" autocapitalize="none" autocomplete="off" maxlength="120" placeholder="persona@gmail.com" style="background:#fff;color:var(--ink);border-color:#C6D3CB"></div>
+<button class="btn btn-dark" type="submit">Agregar</button>
 </form>
-<p class="adminmsg" id="pinMsg" role="status" aria-live="polite"></p>
+<p class="adminmsg" id="usrMsg" role="status" aria-live="polite"></p>
+</div>
 </div>
 
 <div class="panelbox" id="panelBody" style="display:none">
 <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:18px">
 <h3 style="margin:0">Subir fotos</h3>
-<button class="btn btn-out" type="button" id="salirBtn" style="min-height:40px;padding:8px 16px;font-size:14px">Cerrar sesión</button>
 </div>
 <div class="file-drop">
 <div class="row" style="gap:12px">
@@ -552,7 +565,7 @@ footer{padding:28px 24px;background:#0E1A14;color:#B9C7BE;font-size:14px;text-al
 <div class="wrap" style="display:grid;gap:6px">
 <div>© 2026 Habitación Ejecutiva Sabana Norte · Sabana Norte, San José, Costa Rica</div>
 <div data-no-i18n data-min="Precios en dólares (USD) con IVA 13% incluido. Estadía mínima de {n} noches. Sin parqueo privado.">Precios en dólares (USD) con IVA 13% incluido. Estadía mínima de 2 noches. Sin parqueo privado.</div>
-<div><a href="#panel" style="color:#9BE3B5;text-decoration:none">Administración de fotos y videos</a></div>
+<div><a href="#panel" style="color:#9BE3B5;text-decoration:none">Administración</a></div>
 </div>
 </footer>
 
@@ -750,8 +763,6 @@ const db = getFirestore(app);
 const COL_FOTOS = "galeria";           // metadatos + miniatura (documentos livianos)
 const COL_COMPLETAS = "galeria_full";  // imagen optimizada completa, se carga al ampliar
 const COL_VIDEO = "galeria_video";     // trozos binarios de cada video (id_000, id_001, …), se cargan al reproducir
-const PIN_DOC_REF = () => doc(db, "config", "panel");
-const PIN_SALT = "sabana-norte-2026";
 
 const $ = (id) => document.getElementById(id);
 
@@ -987,15 +998,8 @@ $("lightbox").addEventListener("click", function (e) {
 document.addEventListener("keydown", function (e) { if (e.key === "Escape") cerrarLightbox(); });
 
 /* ============================================================
-   3. Panel de administración de fotos (PIN + subida desde el teléfono)
+   3. Panel de administración de fotos (subida desde el teléfono)
    ============================================================ */
-const SS_KEY = "sabana_panel_ok";
-
-async function hashPin(txt) {
-  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt + PIN_SALT));
-  return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
-}
-
 function panelMsg(text, kind, id) {
   const el = $(id || "upMsg");
   if (!el) return;
@@ -1005,47 +1009,13 @@ function panelMsg(text, kind, id) {
 
 function mostrarPanel() {
   $("panel").style.display = "";
-  if (sessionStorage.getItem(SS_KEY) === "1") desbloquearPanel();
 }
 
-function desbloquearPanel() {
-  $("pinBox").style.display = "none";
-  $("panelBody").style.display = "";
-  listarFotosAdmin();
-}
-
-function bloquearPanel() {
-  sessionStorage.removeItem(SS_KEY);
-  $("panelBody").style.display = "none";
-  $("pinBox").style.display = "";
-  $("pin").value = "";
-  panelMsg("", "", "pinMsg");
-}
-
-$("pinForm").addEventListener("submit", async function (e) {
-  e.preventDefault();
-  const pin = $("pin").value.trim();
-  if (pin.length < 4) return panelMsg("El PIN debe tener al menos 4 caracteres.", "err", "pinMsg");
-  panelMsg("Verificando…", "", "pinMsg");
-  try {
-    const ref = PIN_DOC_REF();
-    const snap = await getDoc(ref);
-    const hash = await hashPin(pin);
-    if (!snap.exists()) {
-      await setDoc(ref, { pinHash: hash, creado: serverTimestamp() });
-      panelMsg("PIN creado. Guárdalo bien: con él se administran las fotos.", "ok", "pinMsg");
-    } else if (snap.data().pinHash !== hash) {
-      return panelMsg("PIN incorrecto.", "err", "pinMsg");
-    }
-    sessionStorage.setItem(SS_KEY, "1");
-    setTimeout(desbloquearPanel, snap.exists() ? 0 : 900);
-  } catch (err) {
-    console.error(err);
-    panelMsg("No se pudo verificar el PIN. Revisa la conexión o las reglas de Firestore (código: " + (err.code || err.message) + ").", "err", "pinMsg");
-  }
+/* El acceso se decide en admin.js (Google + colección "admins"). */
+document.addEventListener("adminchange", function (e) {
+  $("panelBody").style.display = e.detail ? "" : "none";
+  if (e.detail) listarFotosAdmin();
 });
-
-$("salirBtn") && $("salirBtn").addEventListener("click", bloquearPanel);
 
 /* ---- Compresión en el teléfono antes de subir ---- */
 async function comprimir(file, maxLado, calidad) {
@@ -1552,5 +1522,6 @@ mostrarPanelSiCorresponde();
 cargarGaleria();
 </script>
 <script type="module" src="reservas.js"></script>
+<script type="module" src="admin.js"></script>
 </body>
 </html>
