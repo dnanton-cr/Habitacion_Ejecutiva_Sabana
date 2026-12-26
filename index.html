@@ -177,6 +177,32 @@ input::placeholder,textarea::placeholder{color:#8FA398}
 
 footer{padding:28px 24px;background:#0E1A14;color:#B9C7BE;font-size:14px;text-align:center}
 @media (max-width:640px){h1{font-size:40px}h2{font-size:32px}section{padding:56px 20px}}
+
+/* ---------- Calendario de reservas ---------- */
+.cal{margin-bottom:14px}
+.cal-cab{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.cal-cab b{display:inline-block}
+.cal-cab b::first-letter{text-transform:uppercase}
+.cal-cab button{width:44px;height:44px;border-radius:10px;border:1.5px solid #4A6155;background:transparent;color:inherit;font-size:22px;cursor:pointer}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.cal-grid small{font-size:12px;opacity:.7;text-transform:uppercase}
+.cal-grid button{min-height:42px;padding:0;border-radius:9px;border:1.5px solid #4A6155;background:#14231C;color:var(--paper);cursor:pointer}
+.cal button:disabled{opacity:.35;cursor:default}
+.cal-grid button.ocu{background:#5A2A24;border-color:#8A463D;color:#FFD9D3;text-decoration:line-through;opacity:.85}
+.cal-grid button.ocu:not(:disabled){cursor:pointer}
+.cal-grid button.rango{background:#2F5C48;border-color:#2F5C48;opacity:1}
+.cal-grid button.sel{background:var(--gold);border-color:var(--gold);color:var(--ink);font-weight:700;opacity:1;text-decoration:none}
+.cal-pie{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:13px;margin-top:10px}
+.cal-pie i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;border:1px solid #4A6155;background:#14231C}
+.cal-pie i.ocu{background:#5A2A24}
+.cal-pie button{background:none;border:0;color:#9BE3B5;text-decoration:underline;cursor:pointer;margin-left:auto;min-height:32px}
+#calResumen{white-space:pre-line;font-weight:600;margin-top:10px}
+#calAviso{font-size:14px;color:#FFD9A0}
+.adm-cal{max-width:420px}
+.adm-cal .cal-grid button{background:#fff;color:var(--ink);border-color:var(--line)}
+.adm-cal .cal-grid button.ocu{background:#FBE4E1;color:#9B2A1E;border-color:#E7BDB6}
+.adm-cal .cal-grid button.pend{border:2px solid #C98A14}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -187,7 +213,7 @@ footer{padding:28px 24px;background:#0E1A14;color:#B9C7BE;font-size:14px;text-al
 <div class="wrap">
 <a href="#inicio" class="brand">Sabana Norte <span>· Habitación Ejecutiva</span></a>
 <nav aria-label="Secciones">
-<a href="#habitacion">Habitación</a><a href="#galeria">Fotos y video</a><a href="#tarifas">Tarifas</a><a href="#ubicacion">Ubicación</a><a href="#reglamento">Reglamento</a><a href="#preguntas">Preguntas</a>
+<a href="#habitacion">Habitación</a><a href="#galeria">Fotos y video</a><a href="#tarifas">Tarifas</a><a href="#solicitud">Reservar</a><a href="#ubicacion">Ubicación</a><a href="#reglamento">Reglamento</a><a href="#preguntas">Preguntas</a>
 </nav>
 <label class="lang" data-no-i18n><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg><select id="siteLang" aria-label="Idioma / Language"><option value="es">Español</option><option value="en">English</option><option value="pt">Português</option><option value="de">Deutsch</option><option value="it">Italiano</option></select></label>
 <a class="btn btn-wa" style="min-height:44px;padding:10px 20px;border-radius:999px;font-size:15px" href="https://wa.me/50685118361?text=Hola%2C%20me%20interesa%20la%20habitaci%C3%B3n%20ejecutiva%20en%20Sabana%20Norte.">Escríbenos</a>
@@ -271,7 +297,7 @@ footer{padding:28px 24px;background:#0E1A14;color:#B9C7BE;font-size:14px;text-al
 <div class="wrap">
 <p class="eyebrow">Tarifas</p>
 <h2>Mientras más te quedas, menos pagas por noche</h2>
-<p class="lead">Precios en dólares (USD) para 1 persona. Estadía mínima de 2 noches. Se aplica siempre la tarifa más conveniente para el huésped.</p>
+<p class="lead" data-no-i18n data-min="Precios en dólares (USD) para 1 persona. Estadía mínima de {n} noches. Se aplica siempre la tarifa más conveniente para el huésped.">Precios en dólares (USD) para 1 persona. Estadía mínima de 2 noches. Se aplica siempre la tarifa más conveniente para el huésped.</p>
 <div class="rates-wrap">
 <div class="table-box">
 <table>
@@ -386,7 +412,7 @@ footer{padding:28px 24px;background:#0E1A14;color:#B9C7BE;font-size:14px;text-al
 <h2 style="max-width:860px;margin:0 auto 32px">Lo que más nos preguntan</h2>
 <div class="faq">
 <details open><summary>¿Cuántas personas pueden hospedarse?</summary><div>La habitación es para un solo huésped. No se permiten acompañantes ni visitas, ni siquiera de forma temporal.</div></details>
-<details><summary>¿Cuál es la estadía mínima?</summary><div>La estadía mínima es de 2 noches. Entre más noches reserves, menor es el precio por noche.</div></details>
+<details><summary>¿Cuál es la estadía mínima?</summary><div data-no-i18n data-min="La estadía mínima es de {n} noches. Entre más noches reserves, menor es el precio por noche.">La estadía mínima es de 2 noches. Entre más noches reserves, menor es el precio por noche.</div></details>
 <details><summary>¿Los precios incluyen IVA?</summary><div>Sí. Todos los precios publicados incluyen el IVA de 13% y se emite factura electrónica con el IVA desglosado.</div></details>
 <details><summary>¿Qué incluye la habitación?</summary><div>Entrada independiente, baño privado, fibra óptica de alta velocidad, escritorio, Smart TV, microondas, frigobar y cocineta.</div></details>
 <details><summary>¿Hay parqueo?</summary><div>No hay parqueo privado. Hay parqueos públicos seguros a pocos metros de la propiedad.</div></details>
@@ -421,9 +447,13 @@ footer{padding:28px 24px;background:#0E1A14;color:#B9C7BE;font-size:14px;text-al
 <div class="field"><label for="phone">WhatsApp o teléfono *</label><input id="phone" name="phone" required maxlength="30" inputmode="tel" autocomplete="tel" placeholder="+506 0000-0000"></div>
 <div class="field"><label for="email">Correo (opcional)</label><input id="email" name="email" type="email" maxlength="120" autocomplete="email" placeholder="tu@correo.com"></div>
 </div>
-<div class="row">
-<div class="field"><label for="arrival">Fecha de llegada *</label><input id="arrival" name="arrival" type="date" required></div>
-<div class="field"><label for="nightsIn">Noches (mín. 2) *</label><input id="nightsIn" name="nights" type="number" min="2" max="365" value="7" required></div>
+<div class="cal" data-no-i18n>
+<p id="calMin" class="mut" style="font-size:14px;margin-bottom:8px"></p>
+<div id="calMes"></div>
+<div class="cal-pie"><span><i></i><span id="calLibre"></span></span><span><i class="ocu"></i><span id="calOcupada"></span></span><button type="button" id="calBorrar" hidden></button></div>
+<p id="calResumen" aria-live="polite"></p>
+<p id="calAviso" role="status"></p>
+<input id="arrival" name="arrival" type="hidden"><input id="nightsIn" name="nights" type="hidden">
 </div>
 <div class="field"><label for="language">Idioma de contacto</label>
 <select id="language" name="language"><option value="es">Español</option><option value="en">English</option><option value="pt">Português</option><option value="de">Deutsch</option><option value="it">Italiano</option></select></div>
@@ -441,8 +471,22 @@ footer{padding:28px 24px;background:#0E1A14;color:#B9C7BE;font-size:14px;text-al
 <section id="panel" style="display:none;padding-top:56px">
 <div class="wrap">
 <p class="eyebrow">Administración</p>
-<h2>Fotos y videos de la galería</h2>
+<h2>Administración del sitio</h2>
 <p class="lead">Sube, ordena o quita las fotos y videos que se ven en la página. Puedes grabarlos o elegirlos directamente desde tu teléfono.</p>
+
+<div class="panelbox" id="admBox" style="margin-bottom:28px">
+<h3 style="margin-bottom:8px">Disponibilidad y estadía mínima</h3>
+<p style="font-size:15px;color:var(--muted);margin-bottom:16px">Entra con la cuenta de Google autorizada.</p>
+<button class="btn btn-dark" type="button" id="admEntrar">Entrar con Google</button>
+<div id="admBody" hidden>
+<p style="font-size:14px;margin-bottom:14px">Sesión: <b id="admQuien"></b> · <button type="button" id="admSalir" style="background:none;border:0;color:var(--forest);text-decoration:underline;cursor:pointer">Cerrar sesión</button></p>
+<div class="field" style="max-width:220px"><label for="admMin">Estadía mínima (noches)</label><input id="admMin" type="number" min="2" max="30" style="background:#fff;color:var(--ink);border-color:#C6D3CB"></div>
+<p style="font-size:14px;color:var(--muted);margin-bottom:10px">Toca cada noche para marcarla ocupada (rojo) o liberarla. El día de salida del huésped queda libre.</p>
+<div class="cal adm-cal" id="admMes"></div>
+<button class="btn btn-dark" type="button" id="admGuardar">Guardar cambios</button>
+</div>
+<p class="adminmsg" id="admMsg" role="status" aria-live="polite"></p>
+</div>
 
 <div class="panelbox" id="pinBox">
 <h3 style="margin-bottom:8px">Ingresa tu PIN</h3>
@@ -507,7 +551,7 @@ footer{padding:28px 24px;background:#0E1A14;color:#B9C7BE;font-size:14px;text-al
 <footer>
 <div class="wrap" style="display:grid;gap:6px">
 <div>© 2026 Habitación Ejecutiva Sabana Norte · Sabana Norte, San José, Costa Rica</div>
-<div>Precios en dólares (USD) con IVA 13% incluido. Estadía mínima de 2 noches. Sin parqueo privado.</div>
+<div data-no-i18n data-min="Precios en dólares (USD) con IVA 13% incluido. Estadía mínima de {n} noches. Sin parqueo privado.">Precios en dólares (USD) con IVA 13% incluido. Estadía mínima de 2 noches. Sin parqueo privado.</div>
 <div><a href="#panel" style="color:#9BE3B5;text-decoration:none">Administración de fotos y videos</a></div>
 </div>
 </footer>
@@ -614,6 +658,7 @@ footer{padding:28px 24px;background:#0E1A14;color:#B9C7BE;font-size:14px;text-al
     return 'es';
   }
   window.I18N = {
+    add: function(o){ Object.keys(o).forEach(function(k){ DICT[norm(k)] = o[k]; }); apply(); },
     get lang(){ return lang; },
     set: function(l){ setLang(l, true); },
     t: function(es, p){
@@ -643,14 +688,18 @@ footer{padding:28px 24px;background:#0E1A14;color:#B9C7BE;font-size:14px;text-al
   var n = 7;
   var $ = function(id){ return document.getElementById(id); };
   var fmt = function(c){ return '$' + (c/100).toFixed(2); };
-  function render(){
+  var min = 2;
+  window.precio = function(n){
     var tierBase = n <= 6 ? 4600 : n <= 13 ? 3800 : 3000;
     var tierLabel = n <= 6 ? '2 a 6 noches' : n <= 13 ? '7 a 13 noches' : '14 a 29 noches';
     var monthly = 64000;
     var useMonth = n * tierBase >= monthly;
     var base = useMonth ? monthly : n * tierBase;
     var iva = Math.round(base * 13 / 100);
-    var total = base + iva;
+    return { useMonth: useMonth, label: tierLabel, base: base, iva: iva, total: base + iva };
+  };
+  function render(){
+    var p = window.precio(n), useMonth = p.useMonth, tierLabel = p.label, base = p.base, iva = p.iva, total = p.total;
     $('nightsOut').textContent = n;
     $('estLabel').textContent = useMonth ? 'Mes completo (más conveniente)' : tierLabel;
     $('estBase').textContent = fmt(base);
@@ -660,15 +709,17 @@ footer{padding:28px 24px;background:#0E1A14;color:#B9C7BE;font-size:14px;text-al
     $('estWa').href = WA + encodeURIComponent(I18N.t('Hola, me interesa la habitación ejecutiva en Sabana Norte para {n} noches. ¿Hay disponibilidad?', {n:n}));
     Array.prototype.forEach.call($('pills').children, function(b){
       b.setAttribute('aria-pressed', String(Number(b.dataset.n) === n));
+      b.hidden = Number(b.dataset.n) < min;
     });
   }
-  $('dec').addEventListener('click', function(){ n = Math.max(2, n - 1); render(); });
+  $('dec').addEventListener('click', function(){ n = Math.max(min, n - 1); render(); });
   $('inc').addEventListener('click', function(){ n = Math.min(30, n + 1); render(); });
   $('pills').addEventListener('click', function(e){
     var b = e.target.closest('button'); if (!b) return;
     n = Number(b.dataset.n); render();
   });
   document.addEventListener('langchange', render);
+  document.addEventListener('minchange', function(e){ min = e.detail.min; n = Math.max(min, n); render(); });
   render();
 })();
 </script>
@@ -730,8 +781,8 @@ form.addEventListener("submit", async function (e) {
   const arr = String(data.get("arrival") || "");
 
   if (!name || !phone) return show("Escribe tu nombre y un teléfono o WhatsApp.", "err");
-  if (!arr) return show("Elige tu fecha de llegada.", "err");
-  if (!(nights >= 2 && nights <= 365)) return show("La estadía mínima es de 2 noches.", "err");
+  if (!arr) return show("Elige en el calendario tu fecha de llegada y de salida.", "err");
+  if (!(nights >= (window.minNoches || 2) && nights <= 365)) return show(I18N.t("La estadía mínima es de {n} noches.", {n: window.minNoches || 2}), "err");
   if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return show("Revisa el correo electrónico.", "err");
   if (!$("rules").checked) return show("Debes aceptar el reglamento para enviar la solicitud.", "err");
 
@@ -752,6 +803,8 @@ form.addEventListener("submit", async function (e) {
   try {
     await addDoc(collection(db, "inquiries"), payload);
     show("¡Solicitud enviada! Te respondemos por WhatsApp para confirmar disponibilidad y tarifa.", "ok");
+    const aviso = I18N.t("Hola, soy {name}. Quiero reservar la habitación ejecutiva en Sabana Norte desde el {arr} por {n} noches.", {name: name, arr: arr, n: nights});
+    msg.insertAdjacentHTML("beforeend", ' <a style="color:#9BE3B5" href="https://wa.me/50685118361?text=' + encodeURIComponent(aviso) + '">' + I18N.t("Abrir WhatsApp") + '</a>');
     form.reset();
   } catch (err) {
     console.error(err);
@@ -1498,5 +1551,6 @@ mostrarPanelSiCorresponde();
 /* ---- Arranque ---- */
 cargarGaleria();
 </script>
+<script type="module" src="reservas.js"></script>
 </body>
 </html>

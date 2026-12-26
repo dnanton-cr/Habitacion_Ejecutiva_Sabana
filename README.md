@@ -77,3 +77,17 @@ git push
 ```
 
 Vercel despliega automáticamente desde la rama `main`.
+
+## Calendario de reservas y estadía mínima
+
+El huésped elige llegada y salida en el calendario y envía una **solicitud**. Las noches
+no se bloquean solas: la administradora las marca en `#panel` al confirmar.
+
+Activar (una sola vez, en la consola de Firebase):
+
+1. Authentication → Sign-in method → habilitar **Google**.
+2. Authentication → Settings → Authorized domains → agregar `habitacionejecutivasabana.vercel.app`.
+3. Firestore → crear la colección `admins`, con un documento por administradora cuyo ID sea su correo de Google (en minúsculas).
+4. Firestore → Reglas → publicar `firestore.rules`. Si las reglas publicadas difieren del archivo, agregar solo el bloque `reservas_config`.
+
+La estadía mínima se configura en `#panel` (de 2 a 30 noches).

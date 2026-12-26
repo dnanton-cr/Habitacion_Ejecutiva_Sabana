@@ -74,6 +74,22 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // Disponibilidad y estadía mínima. Lectura pública (no contiene datos de huéspedes).
+    // Solo escriben las cuentas de Google que tengan un documento en "admins"
+    // (ID del documento = correo, creado a mano en la consola de Firebase).
+    match /reservas_config/publico {
+      allow read: if true;
+      allow create, update: if
+        request.auth != null
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/admins/$(request.auth.token.email))
+        && request.resource.data.keys().hasOnly(['minNoches', 'ocupadas', 'actualizado'])
+        && request.resource.data.minNoches is int
+        && request.resource.data.minNoches >= 2 && request.resource.data.minNoches <= 30
+        && request.resource.data.ocupadas is list
+        && request.resource.data.ocupadas.size() <= 800;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
